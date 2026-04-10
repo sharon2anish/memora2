@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEMORA – A Smart Companion for Alzheimer's Patients</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="title">MEMORA</div>
+            <div class="subtitle">A Smart Companion for Alzheimer's Patients</div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="tabs-container">
+            <div class="tabs-nav">
+                <button class="tab-btn active" data-tab="device">
+                    <span class="tab-icon">💻</span> Device
+                </button>
+                <button class="tab-btn" data-tab="memora">
+                    <span class="tab-icon">⌚</span> MEMORA ASSIST
+                </button>
+                <button class="tab-btn" data-tab="items">
+                    <span class="tab-icon">📦</span> MY DAILY THINGS
+                </button>
+            </div>
+
+            <!-- TAB 1: Device Tab -->
+            <div class="tab-content active" id="device">
+                <!-- Status Section -->
+                <div class="status-section">
+                    <div class="status-label">Device 1 (Wearable) Status</div>
+                    <div class="status-badge disconnected" id="statusBadge1">
+                        Not Connected
+                    </div>
+                </div>
+
+                <!-- Device 1 Connection -->
+                <div class="device-section">
+                    <h3>Wearable Device Connection</h3>
+                    <p class="section-description">
+                        Connect to the Wearable ESP32 (Device 1) for reminders and location detection.
+                    </p>
+
+                    <div class="button-group">
+                        <button class="btn btn-primary" id="connectBtn1" onclick="connectDevice(1)">
+                            Connect Wearable
+                        </button>
+                        <button class="btn btn-secondary" id="disconnectBtn1" onclick="disconnectDevice(1)" style="display: none;">
+                            Disconnect Wearable
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Device 2 Status -->
+                <div class="status-section">
+                    <div class="status-label">Device 2 (Door) Status</div>
+                    <div class="status-badge disconnected" id="statusBadge2">
+                        Not Connected
+                    </div>
+                </div>
+
+                <!-- Device 2 Connection -->
+                <div class="device-section">
+                    <h3>Door Device Connection</h3>
+                    <p class="section-description">
+                        Connect to the Door ESP32 (Device 2) for item detection.
+                    </p>
+
+                    <div class="button-group">
+                        <button class="btn btn-primary" id="connectBtn2" onclick="connectDevice(2)">
+                            Connect Door Device
+                        </button>
+                        <button class="btn btn-secondary" id="disconnectBtn2" onclick="disconnectDevice(2)" style="display: none;">
+                            Disconnect Door Device
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Communication Log -->
+                <div class="device-section">
+                    <h3>Communication Log</h3>
+                    <div class="log-section">
+                        <div id="logOutput"></div>
+                    </div>
+                    <button class="btn btn-small" onclick="clearLog()">
+                        Clear Log
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 2: Items & Days Tab -->
+            <div class="tab-content" id="items">
+                <!-- Add New Item -->
+                <div class="device-section">
+                    <h3>Add New Item</h3>
+                    
+                    <div class="form-group">
+                        <label for="itemName">Item Name</label>
+                        <input 
+                            type="text" 
+                            id="itemName" 
+                            placeholder="e.g., Keys, Wallet, ID Card"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bleManufacturerHex">BLE Manufacturer HEX</label>
+                        <input 
+                            type="text" 
+                            id="bleManufacturerHex" 
+                            placeholder="e.g., 020102FF4C000215"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>Days to Remind</label>
+                        <div class="days-grid">
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="day-checkbox" value="Sun"> Sun
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="day-checkbox" value="Mon"> Mon
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="day-checkbox" value="Tue"> Tue
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="day-checkbox" value="Wed"> Wed
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="day-checkbox" value="Thu"> Thu
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="day-checkbox" value="Fri"> Fri
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="day-checkbox" value="Sat"> Sat
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="startHour">Start Hour (0-23)</label>
+                        <input 
+                            type="number" 
+                            id="startHour" 
+                            min="0" 
+                            max="23" 
+                            placeholder="e.g., 8"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endHour">End Hour (0-23)</label>
+                        <input 
+                            type="number" 
+                            id="endHour" 
+                            min="0" 
+                            max="23" 
+                            placeholder="e.g., 20"
+                        >
+                    </div>
+
+                    <button class="btn btn-primary" onclick="addItem()">
+                        Add Item
+                    </button>
+                </div>
+
+                <!-- Items List -->
+                <div class="device-section">
+                    <h3>Items List</h3>
+                    <div id="itemsList" class="items-list">
+                        <p class="empty-message">No items added yet. Add one above!</p>
+                    </div>
+                </div>
+
+                <!-- Send to Door Device -->
+                <div class="device-section">
+                    <button class="btn btn-alert" onclick="sendToDoorDevice()">
+                        📤 Send to Door Device
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 3: MEMORA ASSIST Tab -->
+            <div class="tab-content" id="memora">
+                <!-- Combined Input Section: Add Reminder & Room Mapping -->
+                <div class="device-section">
+                    <h3>Add Reminder & Room Mapping</h3>
+                    <p class="section-description">
+                        Create a reminder with optional room location mapping for location-based alerts.
+                    </p>
+                    
+                    <!-- Reminder Inputs -->
+                    <div class="form-group">
+                        <label for="reminderName">Reminder Name</label>
+                        <input 
+                            type="text" 
+                            id="reminderName" 
+                            placeholder="e.g., Take Tablet, Check Blood Pressure"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reminderTime">Schedule Time</label>
+                        <input 
+                            type="time" 
+                            id="reminderTime"
+                        >
+                    </div>
+
+                    <!-- Room Mapping Inputs -->
+                    <div class="form-group">
+                        <label for="beaconMac">Beacon MAC Address (Optional)</label>
+                        <input 
+                            type="text" 
+                            id="beaconMac" 
+                            placeholder="e.g., AA:BB:CC:DD:EE:FF"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="beaconLocation">Room Location (Optional)</label>
+                        <input 
+                            type="text" 
+                            id="beaconLocation" 
+                            placeholder="e.g., Bedroom, Kitchen, Living Room"
+                        >
+                    </div>
+
+                    <button class="btn btn-primary" onclick="addReminderWithRoom()">
+                        Add Entry
+                    </button>
+                </div>
+
+                <!-- Combined Display Section: Saved Reminders & Room Mappings -->
+                <div class="device-section">
+                    <h3>Saved Reminders & Room Mappings</h3>
+                    <div id="combinedReminderList" class="combined-reminder-list">
+                        <p class="empty-message">No reminders added yet. Add one above!</p>
+                    </div>
+                </div>
+
+                <!-- Send to Wearable Device -->
+                <div class="device-section">
+                    <button class="btn btn-alert" onclick="sendToWearable()">
+                        📤 Send to Wearable Device
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+</body>
+</html>

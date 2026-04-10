@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarryGo - ESP32 Control</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .title {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #999;
+            letter-spacing: 1px;
+        }
+
+        .status-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .status-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .status-badge.disconnected {
+            background: #fee;
+            color: #c33;
+        }
+
+        .status-badge.connected {
+            background: #efe;
+            color: #3c3;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-connect {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-connect:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-alert {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-alert:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-disconnect {
+            background: #999;
+            color: white;
+            font-size: 14px;
+            padding: 10px 16px;
+        }
+
+        .log-section {
+            background: #1e1e1e;
+            border-radius: 12px;
+            padding: 16px;
+            min-height: 200px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        .log-title {
+            color: #999;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #333;
+        }
+
+        .log-entry {
+            margin: 6px 0;
+            padding: 4px 0;
+            word-break: break-word;
+            line-height: 1.4;
+        }
+
+        .log-entry.sent {
+            color: #4ec9b0;
+        }
+
+        .log-entry.received {
+            color: #6a9955;
+        }
+
+        .log-entry.status {
+            color: #9cdcfe;
+        }
+
+        .log-entry.error {
+            color: #f48771;
+        }
+
+        /* Scrollbar styling */
+        .log-section::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .log-section::-webkit-scrollbar-track {
+            background: #2d2d2d;
+            border-radius: 10px;
+        }
+
+        .log-section::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 10px;
+        }
+
+        .log-section::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        .device-input {
+            margin: 12px 0;
+        }
+
+        .device-input label {
+            display: block;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .device-input input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .device-input input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .version-info {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="title">CarryGo</div>
+            <div class="subtitle">Web Bluetooth Demo</div>
+        </div>
+
+        <div class="status-section">
+            <div class="status-label">Device Status</div>
+            <div class="status-badge disconnected" id="statusBadge">Not Connected</div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-connect" id="connectBtn" onclick="connectDevice()">
+                Connect Device
+            </button>
+            <button class="btn-alert" id="alertBtn" onclick="sendAlert()" disabled>
+                Send Alert
+            </button>
+            <button class="btn-disconnect" id="disconnectBtn" onclick="disconnectDevice()" style="display: none;">
+                Disconnect
+            </button>
+        </div>
+
+        <div class="device-input">
+            <label for="serviceUuid">BLE Service UUID (Optional)</label>
+            <input type="text" id="serviceUuid" placeholder="e.g., 180A">
+        </div>
+
+        <div class="log-section">
+            <div class="log-title">Communication Log</div>
+            <div id="logOutput"></div>
+        </div>
+
+        <div class="version-info">
+            Version 1.0 - Web Bluetooth API
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // Global Variables
+        // ============================================
+        let device = null;
+        let server = null;
+        let service = null;
+        let characteristic = null;
+
+        // Default BLE configuration (adjust for your ESP32)
+        const BLE_SERVICE_UUID = '180A'; // Device Information Service (generic, adjust as needed)
+        const BLE_CHAR_UUID = '2A29'; // Manufacturer Name (generic, adjust as needed)
+
+        // ============================================
+        // Logging Function
+        // ============================================
+        function log(message, type = 'status') {
+            const logOutput = document.getElementById('logOutput');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            
+            // Add timestamp
+            const timestamp = new Date().toLocaleTimeString();
+            entry.textContent = `[${timestamp}] ${message}`;
+            
+            logOutput.appendChild(entry);
+            logOutput.scrollTop = logOutput.scrollHeight;
+        }
+
+        // ============================================
+        // Connect to ESP32 via Web Bluetooth
+        // ============================================
+        async function connectDevice() {
+            try {
+                log('Searching for ESP32 device...', 'status');
+                
+                // Request device from user
+                device = await navigator.bluetooth.requestDevice({
+                    filters: [
+                        { namePrefix: 'ESP32' },
+                        { namePrefix: 'CarryGo' }
+                    ],
+                    optionalServices: [BLE_SERVICE_UUID]
+                });
+
+                log(`Device found: ${device.name}`, 'received');
+
+                // Connect to GATT server
+                log('Connecting to device...', 'status');
+                server = await device.gatt.connect();
+                log('Connected to GATT server', 'received');
+
+                // Get service (use custom UUID if provided)
+                const serviceUuid = document.getElementById('serviceUuid').value || BLE_SERVICE_UUID;
+                service = await server.getPrimaryService(serviceUuid);
+                log(`Service found: ${serviceUuid}`, 'received');
+
+                // Get characteristic
+                characteristic = await service.getCharacteristic(BLE_CHAR_UUID);
+                log(`Characteristic found: ${BLE_CHAR_UUID}`, 'received');
+
+                // Update UI
+                updateConnectionStatus(true);
+                log('✓ Device connected and ready!', 'status');
+
+                // Listen for disconnection
+                device.addEventListener('gattserverdisconnected', onDisconnected);
+
+            } catch (error) {
+                log(`❌ Connection failed: ${error.message}`, 'error');
+                console.error('Connection error:', error);
+            }
+        }
+
+        // ============================================
+        // Send Alert to ESP32
+        // ============================================
+        async function sendAlert() {
+            if (!characteristic) {
+                log('❌ No device connected', 'error');
+                return;
+            }
+
+            try {
+                log('Sending ALERT_ITEM signal...', 'sent');
+
+                // Prepare data to send (ALERT_ITEM as text)
+                const message = "ALERT_ITEM";
+                const encoder = new TextEncoder();
+                const data = encoder.encode(message);
+
+                // Write to characteristic
+                await characteristic.writeValue(data);
+
+                log(`→ Sent: "${message}"`, 'sent');
+                log('ESP32 received alert signal', 'status');
+
+            } catch (error) {
+                log(`❌ Send failed: ${error.message}`, 'error');
+                console.error('Send error:', error);
+            }
+        }
+
+        // ============================================
+        // Disconnect Device
+        // ============================================
+        function disconnectDevice() {
+            if (device && device.gatt.connected) {
+                device.gatt.disconnect();
+                log('Device disconnected', 'status');
+            }
+        }
+
+        // ============================================
+        // Handle Disconnection
+        // ============================================
+        function onDisconnected(event) {
+            log('⚠ Device disconnected', 'error');
+            updateConnectionStatus(false);
+            device = null;
+            server = null;
+            service = null;
+            characteristic = null;
+        }
+
+        // ============================================
+        // Update UI Status
+        // ============================================
+        function updateConnectionStatus(connected) {
+            const badge = document.getElementById('statusBadge');
+            const connectBtn = document.getElementById('connectBtn');
+            const alertBtn = document.getElementById('alertBtn');
+            const disconnectBtn = document.getElementById('disconnectBtn');
+
+            if (connected) {
+                badge.textContent = 'Connected ✓';
+                badge.classList.remove('disconnected');
+                badge.classList.add('connected');
+                connectBtn.style.display = 'none';
+                disconnectBtn.style.display = 'block';
+                alertBtn.disabled = false;
+            } else {
+                badge.textContent = 'Not Connected';
+                badge.classList.remove('connected');
+                badge.classList.add('disconnected');
+                connectBtn.style.display = 'block';
+                disconnectBtn.style.display = 'none';
+                alertBtn.disabled = true;
+            }
+        }
+
+        // ============================================
+        // Check Browser Support
+        // ============================================
+        window.addEventListener('load', function() {
+            if (!navigator.bluetooth) {
+                log('❌ Web Bluetooth API not supported in this browser', 'error');
+                document.getElementById('connectBtn').disabled = true;
+            } else {
+                log('✓ Web Bluetooth API available', 'status');
+            }
+        });
+    </script>
+</body>
+</html>
